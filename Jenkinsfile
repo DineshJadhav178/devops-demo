@@ -1,4 +1,4 @@
-cat > Jenkinsfile <<'EOF'
+
 pipeline {
     agent any
 
@@ -15,20 +15,55 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Validate') {
             steps {
-                echo 'Building the application Docker image'
-                sh 'docker version'
-                sh 'docker build -t devops-demo-backend:${BUILD_NUMBER} .'
+                echo 'Validating project files and Docker access'
+
+                sh '''
+                    echo "Current workspace:"
+                    pwd
+
+                    echo "Checking required files:"
+                    test -f Dockerfile
+                    test -f docker-compose.yml
+                    test -f backend/package.json
+                    test -f client/package.json
+
+                    echo "Docker version:"
+                    docker version
+                '''
             }
         }
 
-        stage('Verify Docker Image') {
+        stage('Build') {
             steps {
-                echo 'Verifying the generated Docker image'
-                sh 'docker image inspect devops-demo-backend:${BUILD_NUMBER}'
+                echo 'Building application Docker image'
+
+                sh '''
+                    docker build -t devops-demo-backend:${BUILD_NUMBER} .
+                '''
+            }
+        }
+
+        stage('Verify Image') {
+            steps {
+                echo 'Verifying Docker image'
+
+                sh '''
+                    docker image inspect devops-demo-backend:${BUILD_NUMBER}
+                '''
             }
         }
     }
+
+    post {
+        success {
+            echo 'CI pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI pipeline failed. Check the console output.'
+        }
+    }
 }
-EOF
+
