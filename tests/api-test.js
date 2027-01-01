@@ -1,5 +1,5 @@
 
-const BASE_URL = 'http://localhost:4000';
+const BASE_URL = process.env.BASE_URL || 'http://localhost:4000';
 
 async function request(path, options = {}) {
     const response = await fetch(`${BASE_URL}${path}`);
