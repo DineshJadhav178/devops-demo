@@ -43,7 +43,16 @@ pipeline {
                     docker build -t devops-demo-backend:${BUILD_NUMBER} .
                 '''
             }
+        }  
+        
+       stage('API Tests') {
+           steps {
+               echo 'Running automated API tests'
+               withEnv(['BASE_URL=http://backend:3000']) {
+               sh 'node tests/api-test.js'
+            }
         }
+    }
 
         stage('Verify Image') {
             steps {
