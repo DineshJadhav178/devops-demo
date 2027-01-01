@@ -125,33 +125,35 @@ pipeline {
 
                 timeout(time: 2, unit: 'MINUTES') {
                     sh '''
-                        node <<'NODE'
-                        const url = 'http://backend:3000/health';
-                        const deadline = Date.now() + 90000;
+node <<'NODE'
+const url = 'http://backend:3000/health';
+const deadline = Date.now() + 90000;
 
-                        async function checkHealth() {
-                            while (Date.now() < deadline) {
-                                try {
-                                    const response = await fetch(url);
-                                    if (response.ok) {
-                                        const body = await response.text();
-                                        console.log('Backend is healthy:', body);
-                                        return;
-                                    }
-                                    console.log('Backend not ready. HTTP:', response.status);
-                                } catch (error) {
-                                    console.log('Waiting for backend:', error.message);
-                                }
+async function checkHealth() {
+    while (Date.now() < deadline) {
+        try {
+            const response = await fetch(url);
 
-                                await new Promise(resolve => setTimeout(resolve, 3000));
-                            }
+            if (response.ok) {
+                const body = await response.text();
+                console.log('Backend is healthy:', body);
+                return;
+            }
 
-                            console.error('Backend did not become healthy within 90 seconds');
-                            process.exit(1);
-                        }
+            console.log('Backend not ready. HTTP:', response.status);
+        } catch (error) {
+            console.log('Waiting for backend:', error.message);
+        }
 
-                        checkHealth();
-                        NODE
+        await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+
+    console.error('Backend did not become healthy within 90 seconds');
+    process.exit(1);
+}
+
+checkHealth();
+NODE
                     '''
                 }
             }
