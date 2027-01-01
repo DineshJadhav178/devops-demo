@@ -65,6 +65,30 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying newly built backend image'
+
+                sh '''
+                    cd /home/dinesh/projects/devops-demo
+
+                    BACKEND_IMAGE=devops-demo-backend:${BUILD_NUMBER} \
+                    docker compose -p devops-demo up -d \
+                    --no-build --force-recreate backend
+                '''
+            }
+        }
+
+        stage('Post-Deployment API Tests') {
+            steps {
+                echo 'Testing the newly deployed backend'
+
+                withEnv(['BASE_URL=http://backend:3000']) {
+                    sh 'node tests/api-test.js'
+                }
+            }
+        }
     }
 
     post {
